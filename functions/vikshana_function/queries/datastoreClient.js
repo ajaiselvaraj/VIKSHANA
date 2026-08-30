@@ -169,12 +169,14 @@ function loadDatasetFromCSV() {
 
     try {
         const potentialPaths = [
-            'E:/Datathon/Vikshana/dataset', // Hardcoded fallback for local Hackathon environment
+            path.join(__dirname, '../../../../dataset'),
             path.join(__dirname, '../../../dataset'),
             path.join(__dirname, '../../../../dataset'), // To escape .build/functions/vikshana_function/queries
             path.join(__dirname, '../../dataset'),
             path.join(process.cwd(), 'dataset'),
-            path.join(process.cwd(), 'Vikshana/dataset')
+            path.join(process.cwd(), 'Vikshana/dataset'),
+            'C:/project/VIKS/Vikshana/dataset',
+            'c:/project/VIKS/Vikshana/dataset'
         ];
 
         let dsPath = null;

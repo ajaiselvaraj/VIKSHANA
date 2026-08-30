@@ -27,7 +27,13 @@ const auditRoutes = require('./routes/audit.routes');
 const textToSqlRoutes = require('./routes/textToSql.routes');
 const firIntelligenceRoutes = require('./routes/firIntelligence.routes');
 const evidenceIntelligenceRoutes = require('./routes/evidenceIntelligence.routes');
-const forensicRoutes = require('./routes/forensic.routes');
+const datastoreClient = require('./queries/datastoreClient');
+try {
+    datastoreClient.loadDatasetFromCSV();
+} catch (e) {
+    console.warn('[Startup] loadDatasetFromCSV notice:', e.message);
+}
+
 const app = express();
 
 const requiredTables = [
