@@ -166,7 +166,6 @@ let datasetLoaded = false;
 function loadDatasetFromCSV() {
     if (datasetLoaded) return;
     datasetLoaded = true;
-
     try {
         const potentialPaths = [
             path.join(__dirname, '../../../../dataset'),
