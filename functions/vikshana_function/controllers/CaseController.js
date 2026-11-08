@@ -79,10 +79,10 @@ class CaseController {
             res.status(200).json({ success: true, data: bundle });
         } catch (error) {
             console.error('Error in CaseController.getFullBundle:', error);
-            res.status(500).json({ 
+            res.status(404).json({ 
                 success: false, 
                 error: error.message || 'Failed to load case bundle',
-                data: null
+                data: { caseNumber: `CASE-${req.params?.caseId || ''}` }
             });
         }
     }

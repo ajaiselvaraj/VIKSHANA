@@ -447,7 +447,7 @@ Karnataka State Police Datastore Schema (Official Catalyst Tables):
             nameCandidate = nameCandidate.replace(/^(?:find|search for|search|show details of|show all cases where|show all firs involving|show details of accused|show accused|show|list)\s+(?:suspects?|accused|victims?|witness(?:es)?|persons?|people)?\s*/i, '');
             nameCandidate = nameCandidate.replace(/\b(?:named|name|is an accused|is accused|involved in|against|who were|who are|with the name|with name)\b/gi, '');
             
-            const stopWords = ['all', 'the', 'any', 'case', 'cases', 'this', 'that', 'between', 'aged', 'male', 'female', 'in', 'details', 'persons', 'people', 'suspect', 'suspects', 'accused', 'for', 'search', 'find', 'above', 'under', 'years', 'old', 'more', 'than', 'one', 'who', 'were', 'arrested', 'chargesheet', 'chargesheets', 'without', 'but', 'do', 'not', 'have'];
+            const stopWords = ['all', 'the', 'any', 'case', 'cases', 'this', 'that', 'between', 'aged', 'male', 'female', 'in', 'details', 'persons', 'people', 'suspect', 'suspects', 'accused', 'for', 'search', 'find', 'above', 'under', 'years', 'old', 'more', 'than', 'one', 'who', 'were', 'arrested', 'chargesheet', 'chargesheets', 'without', 'but', 'do', 'not', 'have', 'and', 'their', 'age', 'gender', 'of', 'with', 'from', 'each', 'every', 'show', 'list', 'get'];
             const tokens = nameCandidate.split(/[\s,]+/).filter(t => t.trim().length > 0 && !stopWords.includes(t.toLowerCase().trim()));
 
             if (tokens.length > 0) {

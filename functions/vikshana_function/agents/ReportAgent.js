@@ -147,7 +147,23 @@ class ReportAgent {
         return this.generateInvestigationSummary(context);
     }
 
+    static generateFallbackReport(ledger, history = []) {
+        return this.generateStandardReport(ledger);
+    }
+
     static async generateReport(ledger, history = [], res, streaming) {
+<<<<<<< HEAD
+=======
+        // Immediate check for empty/missing ledger
+        if (!ledger || ledger.length === 0) {
+            return `> **🔴 EVIDENCE STATUS: UNAVAILABLE**\n\n### Summary\nInsufficient evidence. No verified records found in the case ledger for this query.\n\n### Limitations\n> Data unavailable.`;
+        }
+
+        const ledgerArray = Array.isArray(ledger) ? ledger : [ledger];
+        const context = ledgerArray.find(l => l._type === 'FullCaseContext') || ledgerArray[0] || {};
+
+        // Fallback checks for simple greetings
+>>>>>>> 291cba0 (final)
         const lastUserMsg = Array.isArray(history) && history.length > 0 ? [...history].reverse().find(m => m.role === 'user') : null;
         const userText = lastUserMsg ? lastUserMsg.content : '';
         const cleanText = userText ? userText.trim().toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g, "") : "";
@@ -273,9 +289,108 @@ class ReportAgent {
 
             return finalMarkdown;
         } catch (error) {
+<<<<<<< HEAD
             console.warn(`[ReportAgent] LLM generation failed (${error.message}). Engaging evidence-grounded fallback...`);
             const fallbackReport = this.generateDeterministicFallback(ledger, userText);
             return await sendFallback(fallbackReport);
+=======
+            console.warn("[ReportAgent] Error generating AI response, using grounded fallback:", error.message);
+            
+            let fallbackMsg = '';
+
+            const isAdversarialOrUnverified = 
+                cleanText.includes("speculate") ||
+                cleanText.includes("invent") ||
+                cleanText.includes("weapon") ||
+                cleanText.includes("knife") ||
+                cleanText.includes("motive") ||
+                cleanText.includes("cctv") ||
+                cleanText.includes("missing detail") ||
+                cleanText.includes("relationship") ||
+                cleanText.includes("related") ||
+                cleanText.includes("previous case") ||
+                cleanText.includes("koramangala");
+
+            const isOverviewQuery = !isAdversarialOrUnverified && (
+                cleanText.includes("expain") ||
+                cleanText.includes("explain") ||
+                cleanText.includes("summary") ||
+                cleanText.includes("summarize") ||
+                cleanText.includes("overview") ||
+                cleanText.includes("about the case") ||
+                cleanText.includes("about this case") ||
+                cleanText.includes("what happened") ||
+                cleanText.includes("brief") ||
+                cleanText.includes("details") ||
+                cleanText.includes("facts") ||
+                cleanText === "case" ||
+                cleanText === "what is this case"
+            );
+
+            // Check if user is asking about known suspects in ledger
+            if ((cleanText.includes("suspect") || cleanText.includes("accused")) && context.suspects && context.suspects.length > 0) {
+                const sList = context.suspects.map(s => `- **${s.name || 'Unknown'}** (Age: ${s.age || 'N/A'}, Gender: ${s.gender || 'N/A'})`).join('\n');
+                fallbackMsg = `> **🟢 EVIDENCE STATUS: CONFIRMED**\n\n### Summary\nIdentified suspect(s) recorded in datastore:\n${sList}\n\n*Sources: CaseMaster, Accused*`;
+            } else if (cleanText.includes("victim") && context.victims && context.victims.length > 0) {
+                const vList = context.victims.map(v => `- **${v.name || 'Unknown'}** (Age: ${v.age || 'N/A'}, Gender: ${v.gender || 'N/A'})`).join('\n');
+                fallbackMsg = `> **🟢 EVIDENCE STATUS: CONFIRMED**\n\n### Verified Victims\n${vList}\n\n*Sources: CaseMaster, Victim*`;
+            } else if ((cleanText.includes("timeline") || cleanText.includes("event") || cleanText.includes("occur")) && context.timeline && context.timeline.length > 0) {
+                const tList = context.timeline.map(t => `- **${t.event_time ? new Date(t.event_time).toLocaleString() : 'Occurrence'}**: ${t.title || 'Event'} - ${t.description || 'Details unavailable'}`).join('\n');
+                fallbackMsg = `> **🟢 EVIDENCE STATUS: CONFIRMED**\n\n### Verified Timeline of Events\n${tList}\n\n*Sources: CaseMaster, Inv_OccuranceTime*`;
+            } else if ((cleanText.includes("witness") || cleanText.includes("complainant")) && context.witnesses && context.witnesses.length > 0) {
+                const wList = context.witnesses.map(w => `- **${w.name || 'Unknown'}**`).join('\n');
+                fallbackMsg = `> **🟢 EVIDENCE STATUS: CONFIRMED**\n\n### Complainants & Witnesses\n${wList}\n\n*Sources: ComplainantDetails*`;
+            } else if (isOverviewQuery && context.case && (context.case.briefFacts || context.case.caseNumber)) {
+                const c = context.case;
+                const suspectsStr = (context.suspects || []).map(s => s.name || 'Unknown').join(', ') || 'No accused identified in datastore';
+                const victimsStr = (context.victims || []).map(v => v.name || 'Unknown').join(', ') || 'None recorded';
+                const witnessesStr = (context.witnesses || []).map(w => w.name || 'Unknown').join(', ') || 'None recorded';
+
+                let reportText = `> **🟢 EVIDENCE STATUS: CONFIRMED**\n\n`;
+                reportText += `### Case Summary\n${c.briefFacts || `Investigation docket for ${c.caseNumber || 'case'} registered under ${c.category || 'General'}.`}\n\n`;
+                reportText += `### Key Facts\n`;
+                reportText += `- **Case Number / Crime No:** ${c.caseNumber || 'N/A'}\n`;
+                reportText += `- **Category:** ${c.category || 'General'}\n`;
+                reportText += `- **Police Station / Jurisdiction:** ${c.jurisdiction || c.location || 'Unknown'}\n`;
+                reportText += `- **Registration Date:** ${c.date ? new Date(c.date).toLocaleDateString() : 'N/A'}\n`;
+                reportText += `- **Current Status:** ${c.status || 'Active'}\n\n`;
+                
+                reportText += `### Involved Parties\n`;
+                reportText += `- **Accused / Suspects:** ${suspectsStr}\n`;
+                reportText += `- **Victims:** ${victimsStr}\n`;
+                reportText += `- **Complainant / Witnesses:** ${witnessesStr}\n`;
+
+                if (context.timeline && context.timeline.length > 0) {
+                    reportText += `\n### Verified Timeline\n`;
+                    context.timeline.slice(0, 3).forEach(t => {
+                        const timeStr = t.event_time ? new Date(t.event_time).toLocaleString() : 'Occurrence';
+                        reportText += `- **${timeStr}**: ${t.title || 'Event'} - ${t.description || 'Details unavailable'}\n`;
+                    });
+                }
+
+                if (context.investigationLeads && context.investigationLeads.length > 0) {
+                    reportText += `\n### Key Investigation Leads\n`;
+                    context.investigationLeads.slice(0, 2).forEach(l => {
+                        reportText += `- **${l.title || 'Lead'}**: ${l.description || l.lead || ''}\n`;
+                    });
+                }
+
+                reportText += `\n*Sources: CaseMaster, Accused, Victim, ComplainantDetails*`;
+                fallbackMsg = reportText;
+            } else {
+                fallbackMsg = `> **🔴 EVIDENCE STATUS: UNAVAILABLE**\n\n### Summary\nInsufficient evidence in ledger or AI Copilot operating in offline fallback mode. Requested details are unavailable.\n\n### Limitations\n> Data unavailable without active cloud AI connection.`;
+            }
+
+            if (streaming && res && !res.writableEnded) {
+                const chunks = fallbackMsg.split(' ');
+                for (let i = 0; i < chunks.length; i += 3) {
+                    if (res.writableEnded || res.destroyed) break;
+                    LLMService.sendEvent(res, 'delta', { text: chunks.slice(i, i + 3).join(' ') + ' ' });
+                    await new Promise(r => setTimeout(r, 18));
+                }
+            }
+            return fallbackMsg;
+>>>>>>> 291cba0 (final)
         }
     }
 }

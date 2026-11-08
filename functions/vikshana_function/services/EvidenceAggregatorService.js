@@ -125,6 +125,8 @@ class EvidenceAggregatorService {
             caseId,
             summary: {
                 total_evidence: totalCount,
+                totalCount: totalCount,
+                completeness: totalCount === 0 ? 0 : Math.round(((totalCount - incompleteRecordsCount) / totalCount) * 100),
                 linked_entities: linkedEntitiesCount,
                 incomplete_records: incompleteRecordsCount,
                 duplicate_records: duplicateRecordsCount

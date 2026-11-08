@@ -123,10 +123,19 @@ class CopilotService {
 
             return parsedResponse;
         } catch (error) {
-            console.error('[CopilotService] Failed:', error);
+            console.warn('[CopilotService] Offline fallback engaged:', error.message);
+            const fallbackAnswer = "AI Copilot is currently offline or operating in fallback mode. The requested intelligence or case analysis is unavailable from live LLM inference.";
             return {
-                status: "GENERATION_FAILED",
-                reason: "An error occurred during report generation.",
+                status: "OFFLINE_FALLBACK",
+                reason: error.message,
+                answer: fallbackAnswer,
+                summary: "AI Copilot offline fallback",
+                key_findings: ["AI analysis unavailable without active cloud model connection."],
+                timeline: [],
+                evidence_analysis: [],
+                investigation_gaps: [],
+                limitation: "Operating in offline rule-based fallback mode. External LLM services unavailable.",
+                sources: [],
                 retry_attempted: false
             };
         }

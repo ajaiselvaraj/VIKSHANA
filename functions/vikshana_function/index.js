@@ -27,7 +27,7 @@ const auditRoutes = require('./routes/audit.routes');
 const textToSqlRoutes = require('./routes/textToSql.routes');
 const firIntelligenceRoutes = require('./routes/firIntelligence.routes');
 const evidenceIntelligenceRoutes = require('./routes/evidenceIntelligence.routes');
-const datastoreClient = require('./queries/datastoreClient');
+const forensicRoutes = require('./routes/forensic.routes');
 try {
     datastoreClient.loadDatasetFromCSV();
 } catch (e) {

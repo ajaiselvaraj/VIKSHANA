@@ -186,6 +186,7 @@ class ForensicService {
     // 4. FINANCIAL TRANSACTION INTELLIGENCE
     // ==========================================
     static async createTransaction(req, data) {
+<<<<<<< HEAD
         const { caseMasterId, sourceAccount, destinationAccount, amount, bankName } = data;
         const numAmount = Number(amount) || 0;
         const isSuspicious = numAmount >= 500000 ? 'YES' : 'NO';
@@ -200,6 +201,38 @@ class ForensicService {
             BankName: String(bankName || 'Bank'),
             IsSuspicious: isSuspicious,
             SuspiciousReason: suspiciousReason,
+=======
+        if (!data || !data.caseMasterId || !data.sourceAccount || !data.destinationAccount || !data.amount) {
+            throw new Error('CaseMasterID, sourceAccount, destinationAccount, and amount are required.');
+        }
+
+        const amt = Number(data.amount);
+        let isSuspicious = false;
+        const reasons = [];
+
+        // Explainable, deterministic forensic rules (No fake AI)
+        if (amt >= 500000) {
+            isSuspicious = true;
+            reasons.push('High-value threshold exceeded (>= 5,00,000 INR)');
+        }
+        if (amt % 50000 === 0 && amt >= 100000) {
+            isSuspicious = true;
+            reasons.push('Round-figure structuring indicator');
+        }
+
+        const record = {
+            TransactionID: `TXN-${Date.now()}`,
+            CaseMasterID: String(data.caseMasterId),
+            SourceAccount: String(data.sourceAccount),
+            DestinationAccount: String(data.destinationAccount),
+            BankName: String(data.bankName || 'State Bank'),
+            TransactionDate: data.transactionDate || new Date().toISOString(),
+            Amount: amt,
+            TransactionType: String(data.transactionType || 'IMPS/NEFT'),
+            IsSuspicious: isSuspicious ? 'YES' : 'NO',
+            SuspiciousReason: reasons.join('; ') || 'Standard retail transaction',
+            Source: String(data.source || 'Financial Intelligence Unit (FIU)'),
+>>>>>>> 291cba0 (final)
             CreatedTime: new Date().toISOString()
         };
 
