@@ -1,21 +1,18 @@
-# Node modules
+# Dependencies
 node_modules/
+__pycache__/
+*.pyc
 
-# Catalyst build and logs
-.build/
-catalyst-debug.log
-.catalystrc
-
-# Environment variables
+# Environment & Secrets
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+.env.production
 
-# Mac
-.DS_Store
-
-# Misc
+# Build & Logs
+react-app/build/
 *.log
-E:\Datathon\Vikshana\dataset
+serve_log.txt
+diff_output.txt

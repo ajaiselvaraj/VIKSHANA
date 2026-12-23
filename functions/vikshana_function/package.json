@@ -15,6 +15,6 @@
 		"multer": "^1.4.5-lts.1",
 		"neo4j-driver": "^6.2.0",
 		"pdf-parse": "^1.1.4",
-		"zcatalyst-sdk-node": "latest"
+		"@supabase/supabase-js": "^2.49.1"
 	}
 }
